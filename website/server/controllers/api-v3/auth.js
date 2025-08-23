@@ -93,40 +93,57 @@ api.loginLocal = {
     req.sanitizeBody('username').trim();
     req.sanitizeBody('password').trim();
 
-    let login;
-    const { username } = req.body;
-    const { password } = req.body;
+    const { username, password } = req.body;
 
+    let user = null;
+
+    // Case 1: email login (always lowercase)
     if (validator.isEmail(String(username))) {
-      login = { 'auth.local.email': username.toLowerCase() }; // Emails are stored lowercase
+      user = await User.findOne({
+        'auth.local.email': username.toLowerCase(),
+      }).exec();
     } else {
-      login = { 'auth.local.username': username };
+      // Case 2: username login (case-insensitive with fallback)
+      // First, escape special regex characters in the username
+      const escapedUsername = username.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const regex = new RegExp(`^${escapedUsername}$`, 'i');
+      
+      const matches = await User.find({
+        'auth.local.username': { $regex: regex },
+      }).exec();
+
+      if (matches.length === 1) {
+        user = matches[0];
+      } else if (matches.length > 1) {
+        // Multiple matches found → fallback to exact case-sensitive match
+        user = await User.findOne({
+          'auth.local.username': username,
+        }).exec();
+      }
+      // If matches.length === 0, user remains null (handled below)
     }
 
-    // load the entire user because we may have to save it to convert the password to bcrypt
-    const user = await User.findOne(login).exec();
-
-    // if user is using social login, then user will not have a hashed_password stored
-    if (!user || !user.auth.local.hashed_password) throw new NotAuthorized(res.t('invalidLoginCredentialsLong'));
-
-    let isValidPassword;
-
-    if (!user) {
-      isValidPassword = false;
-    } else {
-      isValidPassword = await passwordUtils.compare(user, password);
+    // If no user found or missing password hash → reject
+    if (!user || !user.auth.local.hashed_password) {
+      throw new NotAuthorized(res.t('invalidLoginCredentialsLong'));
     }
 
-    if (!isValidPassword) throw new NotAuthorized(res.t('invalidLoginCredentialsLong'));
+    // Validate password
+    const isValidPassword = await passwordUtils.compare(user, password);
+    if (!isValidPassword) {
+      throw new NotAuthorized(res.t('invalidLoginCredentialsLong'));
+    }
 
-    // convert the hashed password to bcrypt from sha1
+    // Convert legacy sha1 → bcrypt if needed
     if (user.auth.local.passwordHashMethod === 'sha1') {
       await passwordUtils.convertToBcrypt(user, password);
     }
-    // Force the updated timestamp to update, so that we know they logged in
+
+    // Update login timestamp
     user.auth.timestamps.updated = new Date();
     await user.save();
 
+    // Analytics + response
     res.analytics.track('login', {
       user: pick(user, ['preferences', 'registeredThrough']),
       category: 'behavior',
@@ -138,7 +155,6 @@ api.loginLocal = {
     return loginRes(user, req, res);
   },
 };
-
 // Called as a callback by Facebook (or other social providers). Internal route
 api.loginSocial = {
   method: 'POST',

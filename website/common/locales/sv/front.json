@@ -94,7 +94,7 @@
     "localStorageClear": "Rensa Data",
     "localStorageClearExplanation": "This button will clear local storage and most cookies, and log you out.",
     "username": "Username",
-    "emailOrUsername": "Email or Username (case-sensitive)",
+    "emailOrUsername": "Email or Username",
     "work": "Arbete",
     "reportAccountProblems": "Anmäl kontoproblem",
     "reportCommunityIssues": "Anmäl gemenskapsproblem",

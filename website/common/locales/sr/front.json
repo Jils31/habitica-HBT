@@ -94,7 +94,7 @@
     "localStorageClear": "Clear Data",
     "localStorageClearExplanation": "This button will clear local storage and most cookies, and log you out.",
     "username": "Username",
-    "emailOrUsername": "Email or Username (case-sensitive)",
+    "emailOrUsername": "Email or Username",
     "work": "Posao",
     "reportAccountProblems": "Prijavite problem sa nalogom",
     "reportCommunityIssues": "Prijavite problem u Zajednici",

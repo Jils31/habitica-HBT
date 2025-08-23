@@ -97,7 +97,7 @@
   "localStorageClear": "Clear Data",
   "localStorageClearExplanation": "This button will clear local storage and most cookies, and log you out.",
   "username": "Username",
-  "emailOrUsername": "Username or Email (case-sensitive)",
+  "emailOrUsername": "Username or Email",
   "work": "Work",
   "reportAccountProblems": "Report Account Problems",
   "reportCommunityIssues": "Report Community Issues",

@@ -3,7 +3,7 @@ services:
     build:
       context: .
       dockerfile: ./Dockerfile-Dev
-    command: ["npm", "run", "client:dev"]
+    command: ["sh", "-c", "cd website/client && npm run serve -- --host 0.0.0.0 --port 8080"]
     depends_on:
       - server
     environment:
