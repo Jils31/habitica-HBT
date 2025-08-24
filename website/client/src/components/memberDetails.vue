@@ -1,6 +1,6 @@
 <template>
   <div
-    class="member-details d-flex"
+    class="member-details"
     :class="{ condensed, expanded }"
     @click="showMemberModal(member)"
   >
@@ -17,15 +17,12 @@
       class="member-stats"
       :class="{ 'mt-2': !isHeader }"
     >
-      <div class="d-flex align-items-center profile-first-row">
+      <div class="profile-first-row">
         <class-badge
           v-if="classBadgePosition === 'next-to-name'"
           :member-class="member.stats.class"
         />
-        <div
-          class="d-flex flex-column"
-          :class="{ 'ml-2': classBadgePosition === 'next-to-name' }"
-        >
+        <div class="member-info">
           <h3 class="character-name">
             <span v-if="member.contributor && member.contributor.level > 0 && !disableNameStyling">
               <user-link
@@ -37,7 +34,7 @@
                 :context="'profile'"
               />
             </span>
-            <div v-else>
+            <div v-else class="name-with-buff">
               <span>{{ member.profile.name }}</span>
               <div
                 v-if="isBuffed"
@@ -64,31 +61,33 @@
           </div>
         </div>
       </div>
-      <stats-bar
-        :icon="icons.health"
-        :value="member.stats.hp"
-        :max-value="MAX_HEALTH"
-        :tooltip="$t('health')"
-        progress-class="bg-health"
-        :condensed="condensed"
-      />
-      <stats-bar
-        :icon="icons.experience"
-        :value="member.stats.exp"
-        :max-value="toNextLevel"
-        :tooltip="$t('experience')"
-        progress-class="bg-experience"
-        :condensed="condensed"
-      />
-      <stats-bar
-        v-if="hasClass"
-        :icon="icons.mana"
-        :value="member.stats.mp"
-        :max-value="maxMP"
-        :tooltip="$t('mana')"
-        progress-class="bg-mana"
-        :condensed="condensed"
-      />
+      <div class="stats-bars">
+        <stats-bar
+          :icon="icons.health"
+          :value="member.stats.hp"
+          :max-value="MAX_HEALTH"
+          :tooltip="$t('health')"
+          progress-class="bg-health"
+          :condensed="condensed"
+        />
+        <stats-bar
+          :icon="icons.experience"
+          :value="member.stats.exp"
+          :max-value="toNextLevel"
+          :tooltip="$t('experience')"
+          progress-class="bg-experience"
+          :condensed="condensed"
+        />
+        <stats-bar
+          v-if="hasClass"
+          :icon="icons.mana"
+          :value="member.stats.mp"
+          :max-value="maxMP"
+          :tooltip="$t('mana')"
+          progress-class="bg-mana"
+          :condensed="condensed"
+        />
+      </div>
     </div>
   </div>
 </template>
@@ -97,27 +96,85 @@
   @import '@/assets/scss/colors.scss';
 
   .member-details {
+    display: flex;
     white-space: nowrap;
     transition: all 0.15s ease-out;
 
     .avatar-container {
       margin-bottom: 20px;
+      flex-shrink: 0;
+    }
+
+    // Mobile responsive layout
+    @media (max-width: 768px) {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      white-space: normal;
+      
+      .avatar-container {
+        margin-bottom: 16px;
+      }
     }
   }
 
   .standard-page .member-details {
     padding-left: 24px;
+    
+    @media (max-width: 768px) {
+      padding-left: 16px;
+      padding-right: 16px;
+    }
   }
 
   .member-stats {
     padding-left: 12px;
     opacity: 1;
     transition: width 0.15s ease-out;
+    flex-grow: 1;
+    
+    @media (max-width: 768px) {
+      padding-left: 0;
+      width: 100%;
+    }
   }
 
   .member-details.condensed:not(.expanded) .member-stats {
     opacity: 0;
     display: none;
+  }
+
+  .profile-first-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: .5em;
+    
+    @media (max-width: 768px) {
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 1em;
+    }
+  }
+
+  .member-info {
+    display: flex;
+    flex-direction: column;
+    margin-left: 8px;
+    
+    @media (max-width: 768px) {
+      margin-left: 0;
+      margin-top: 8px;
+      align-items: center;
+    }
+  }
+
+  .name-with-buff {
+    display: flex;
+    align-items: center;
+    
+    @media (max-width: 768px) {
+      justify-content: center;
+    }
   }
 
   .small-text {
@@ -127,11 +184,27 @@
   .character-name {
     margin-bottom: 1px;
     color: $white;
+    
+    @media (max-width: 576px) {
+      font-size: 1.1rem;
+    }
   }
 
   .character-level {
     font-style: normal;
     margin-bottom: .5em;
+    
+    @media (max-width: 576px) {
+      font-size: 0.85rem;
+    }
+  }
+
+  .stats-bars {
+    @media (max-width: 768px) {
+      width: 100%;
+      max-width: 300px;
+      margin: 0 auto;
+    }
   }
 
   .is-buffed {
@@ -148,10 +221,6 @@
       height: 12px;
       margin: 0 auto;
     }
-  }
-
-  .profile-first-row {
-    margin-bottom: .5em
   }
 
   // Condensed version
@@ -179,6 +248,34 @@
       border-top-left-radius: 4px;
       border-bottom-left-radius: 4px;
       z-index: 9;
+      
+      // Override for mobile - disable absolute positioning
+      @media (max-width: 768px) {
+        position: static;
+        right: auto;
+        height: auto;
+        margin: 16px 0 0 0;
+        padding: 16px;
+        border-radius: 4px;
+        width: 100%;
+      }
+    }
+    
+    // Mobile condensed layout
+    @media (max-width: 768px) {
+      flex-direction: column;
+      padding: 16px;
+    }
+  }
+
+  // Additional mobile adjustments
+  @media (max-width: 576px) {
+    .member-details {
+      padding: 12px;
+    }
+    
+    .standard-page .member-details {
+      padding: 12px;
     }
   }
 </style>
